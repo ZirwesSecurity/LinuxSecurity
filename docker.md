@@ -577,13 +577,13 @@ tls:
     strict:
       minVersion: VersionTLS13 # only allow latest TLS version
       curvePreferences: # only allow strong curves
-        - X25519MLKEM768
         - SecP384r1MLKEM1024
-        #- SecP256r1MLKEM768
-        - MLKEM1024
-        - X25519
+        - X25519MLKEM768
+        - SecP256r1MLKEM768
         - CurveP521
-        #- CurveP384
+        - CurveP384
+        - MLKEM1024
+        #- X25519
         #- CurveP256
       #cipherSuites: # this is only relevant for TLS1.2
       #  - TLS_AES_256_GCM_SHA384
