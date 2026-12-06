@@ -471,23 +471,24 @@ Host myserver # set a name for the new connection. Can be any name
     # prevent downgrade attacks. Set same as settings on the server
     Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
     MACs hmac-sha2-512-etm@openssh.com
-    HostKeyAlgorithms ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,rsa-sha2-512-cert-v01@openssh.com,ssh-ed25519 # not supported (yet) curve25519-frodokem1344-sha512@ssh.com
-    CASignatureAlgorithms sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512
-    HostbasedAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
-    KexAlgorithms curve25519-sha256@libssh.org,curve25519-sha256,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,sntrup761x25519-sha512@openssh.com,gss-curve25519-sha256-,gss-group16-sha512- # not supported (yet) sntrup761x25519-sha512,mlkem768x25519-sha256,curve25519-frodokem1344-sha512@ssh.com
-    PubkeyAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512,ssh-ed25519,sk-ssh-ed25519@openssh.com
+    #TODO: siehe recommended algorithms in the sshd config
+    HostKeyAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+    CASignatureAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,rsa-sha2-512
+    HostbasedAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+    KexAlgorithms sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp521,ecdh-sha2-nistp384,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256
+    PubkeyAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
     FingerprintHash sha256
     RequiredRSASize 4096
 ```
 When setting `StrictHostKeyChecking yes`, connections to unknown servers will be blocked. One way to circument this is to manually get the server's host key by running
 ```bash
-ssh-keyscan -p 22 -O hashalg=sha256 -H -t ed25519 [IP or hostname]
+ssh-keyscan -p 22 -O hashalg=sha256 -H -t edcsa [IP or hostname]
 ```
 where
   - `-p` is the port of the server (default: 22)
   - `-H` specifies that the hostname should be hashed
   - `-O hashalg` specifies the hashing algorithm
-  - `-t` specifies which host key to fetch (could also be `rsa`, `ed25519-sk` ...). Can be omitted to get the default host key.
+  - `-t` specifies which host key to fetch (could also be `rsa`, `edcsa384-sk` ...). Can be omitted to get the default host key.
 Add the host key to `~/.ssh/known_hosts` to allow connections to this server.
 
 Now, connection is possible with, e.g.
@@ -855,9 +856,9 @@ ykman fido fingerprints add "Left thumb"
 ```
 Saved fingerprints are shown with `ykman fido fingerprints list` and can be deleted with `ykman fido fingerprints delete xxxx`.
 
-Next, generate SSH keys using a hardware key. Note that ed25519 is only available on newer yubikeys. To generate a non-resident key (recommended), run (might need to add `sudo`):
+Next, generate SSH keys using a hardware key. To generate a non-resident key (recommended), run (might need to add `sudo`):
 ```bash
-ssh-keygen -a 128 -o -E sha256 -Z chacha20-poly1305@openssh.com -t ed25519-sk -O verify-required -f ~/.ssh/my-non-resident-key -C "my-non-resident-key"
+ssh-keygen -a 128 -o -E sha512 -Z chacha20-poly1305@openssh.com -t ecdsa384-sk -O verify-required -f ~/.ssh/my-non-resident-key -C "my-non-resident-key"
 ```
 The option `-O verify-required` is optional. If `verify-required` is used, the ssh-agent (at laest on Ubuntu) cannot be used.
 This will generate two files, `my-non-resident-key` (the key handle file) and `my-non-resident-key.pub`, just as any normal private/public key pair.
@@ -869,7 +870,7 @@ sudo chown $USER:$USER ~/.ssh/my-non-resident-key*
 ```
 If for some reason you want to use a resident key (might need to add `sudo`), type
 ```bash
-ssh-keygen -a 128 -o -E sha256 -Z chacha20-poly1305@openssh.com -t ed25519-sk -O resident -O application=ssh:my-resident-key -O verify-required -f ~/.ssh/my-resident-key -C "my-resident-key"
+ssh-keygen -a 128 -o -E sha256 -Z chacha20-poly1305@openssh.com -t ecdsa384-sk -O resident -O application=ssh:my-resident-key -O verify-required -f ~/.ssh/my-resident-key -C "my-resident-key"
 ```
 The arguments `-O verify-required` and `-O application=ssh:my-resident-key` are optional. The latter allows to name the key slot on the yubikey
 (should be a unique name, otherwise slot is overwritten). Note that the name must begin with `ssh:`.
@@ -980,9 +981,9 @@ Ideally on a machine other than the server and the client, here referred to as *
 the now to be generated client-certificate-authority's private key by using `genpw` (see [Appendix: Generate Passwords](Appendix.md#generating-passwords)), unless signing should
 be part of an automated worksflow, and then proceed to generate the key pair:
 ```bash
-sudo ssh-keygen -a 128 -o -t ed25519 -E sha256 -Z chacha20-poly1305@openssh.com -f /etc/client_ca -C "client-certificate-authority"
+sudo ssh-keygen -a 128 -o -t ecdsa -b 521 -E sha512 -Z chacha20-poly1305@openssh.com -f /etc/client_ca -C "client-certificate-authority"
 ```
-Alternatively, instead of `-t ed25519`, could also use `-t rsa-sha2-512 -b 4096`. Note that `sudo` is used to place the key to a location only root can access.
+Alternatively, instead of `-t ecdsa -b 521`, could also use `-t rsa-sha2-512 -b 4096`. Note that `sudo` is used to place the key to a location only root can access.
 This is not mandatory, but good practice.
 
 Copy the client-publickey from the client to the client-certificate-authority machine (note: when using scp, the port is specified with capital `-P`).
@@ -1000,10 +1001,8 @@ The last argument is the file containing the user's public key.
 
 This will create the signed client-publickey at the same location of the original one with name `myClientSSHKey-cert.pub` (adding the `-cert`).
 Note that the `-t` option was omitted from `ssh-keygen`. Newer versions of OpenSSH will choose the strongest algorithm for signing by default.
-If you want so specify this directly, add `-t ssh-ed25519` if the certificate-authority key is of type `ed25519` and add `-t rsa-sha2-512 -b 4096` if the certificate authority key
-is of type `rsa`. Note that using `-t rsa-sha2-512` with `ssh-keygen` instead of `rsa` is never wrong. For generating keys, `rsa-sha2-512` will just silently fall back to `rsa`.
-However, when it comes to signing, `-t rsa` must be avoided (used in older versions of ssh). Therefore, simply use `rsa-sha2-512` in any context where you need an RSA key or switch
-to `ed25519`. To see the details of the signed key, run
+If the certificate-authority key is of type `rsa`, it is possible to explicitly add `-t rsa-sha2-512 -b 4096`. Note that using `-t rsa-sha2-512` with `ssh-keygen` instead of `rsa` is never wrong. For generating keys, `rsa-sha2-512` will just silently fall back to `rsa`.
+However, when it comes to signing, `-t rsa` must be avoided (used in older versions of ssh). Therefore, simply use `rsa-sha2-512` in any context where you need an RSA key.. To see the details of the signed key, run
 ```bash
 ssh-keygen -Lf myClientSSHKey-cert.pub
 ```
@@ -1067,29 +1066,31 @@ Also note that the terms *server* and *host* are used interchangeably here.
 First, on a machine separate from the client and server, here referred to as host-certificate-authority, generate a password to protect the now to be generated
 host-certificate-authority private key using the `genpw` command (see [Appendix: Generating Passwords](Appendix.md#generating-passwords)) and generate the key pair with
 ```bash
-sudo ssh-keygen -a 128 -o -t ed25519 -E sha256 -Z chacha20-poly1305@openssh.com -f /etc/host_ca -C "host-certificate-authority"
+sudo ssh-keygen -a 128 -o -t ecdsa -b 521 -E sha512 -Z chacha20-poly1305@openssh.com -f /etc/host_ca -C "host-certificate-authority"
 ```
-Alternatively, instead of `-t ed25519`, could also use `-t rsa-sha2-512 -b 4096`. Note that `sudo` is used to place the key to a location only root can access.
+Alternatively, instead of `-t ecdsa -b 521`, could also use `-t rsa-sha2-512 -b 4096`. Note that `sudo` is used to place the key to a location only root can access.
 This is not mandatory, but good practice. Note also that in theory, the host and client certificate authority could be the same one.
 
-Copy the public keys of the server (here assuming the main key is an ed25519 key and there is also a RSA key), located at `/etc/ssh/ssh_host_ed25519_key.pub`
+Copy the public keys of the server (here assuming the main key is an ecdsa key and there is also a RSA key), located at `/etc/ssh/ssh_host_ecdsa_key.pub`
 and optionally `/etc/ssh/ssh_host_rsa_key.pub`, to the host-certificate-authority server. On the host-certificate-authority server, sign the server's public key(s):
 ```bash
-sudo ssh-keygen -s /etc/host_ca -h -I "some identifier" -n 192.168.0.5 -V -1d:forever -z 1 /etc/ssh/ssh_host_ed25519_key.pub /etc/ssh/ssh_host_rsa_key.pub
+sudo ssh-keygen -s /etc/host_ca -h -I "some identifier" -n 192.168.0.5 -V -1d:forever -z 1 /etc/ssh/ssh_host_ecdsa_key.pub /etc/ssh/ssh_host_rsa_key.pub
 ```
-This will create the signed public keys (`ssh_host_ed25519_key-cert.pub` and optionally `ssh_host_rsa_key-cert.pub`) at the same location as the original server's public keys.
+This will create the signed public keys (`ssh_host_ecdsa_key-cert.pub` and optionally `ssh_host_rsa_key-cert.pub`) at the same location as the original server's public keys.
 Note the parameter `-h` is always used for host key signing. `-n` is an optional argument and can be used to restrict validity to certain IP (ranges) or hostnames,
 but is an optional argument. For a description of the other parameters, see [Client key signing](#client-key-signing) or the man page.
 
 Copy the `*-cert.pub` files back to the server, e.g. to `/etc/ssh/` and set the permissions
 ```bash
-sudo chmod 600 /etc/ssh/ssh_host_ed25519_key-cert.pub
+sudo chmod 600 /etc/ssh/ssh_host_ecdsa_key-cert.pub
 sudo chmod 600 /etc/ssh/ssh_host_rsa_key-cert.pub # optionally
+#TODO: also consider ssh-mldsa44-ed25519 in the future
 ```
 In the server's `/etc/ssh/sshd_config`, add the following lines(s):
 ```bash
-HostCertificate /etc/ssh/ssh_host_ed25519_key-cert.pub
+HostCertificate /etc/ssh/ssh_host_ecdsa_key-cert.pub
 HostCertificate /etc/ssh/ssh_host_rsa_key-cert.pub # if an RSA key is also available for the server
+#TODO: also consider ssh-mldsa44-ed25519 in the future
 ```
 and restart the server
 ```bash
@@ -1117,7 +1118,7 @@ RevokedHostKeys ~/.ssh/revoked_hosts
 These changes could instead be made in the global /etc/ssh/ssh_config on the client instead of the client's user's `~/.ssh/config` to revoke globally for all users
 on the client machine. 
 
-With the methods described so far, login can look like this (a yubikey ed25519 non-resident public key signed by a CA and PAM TOTP+password,
+With the methods described so far, login can look like this (a yubikey ecdsa384 non-resident public key signed by a CA and PAM TOTP+password,
 i.e. `AuthenticationMethods publickey,keyboard-interactive`)
 - The user must have a public key signed by a CA on another machine trusted by the server.
 - When connecting to the server, the user touches the physical yubikey.
@@ -1239,7 +1240,7 @@ chmod g+r /etc/${mynewuser}_authorized_keys
 ```
 After generating a new public key for the user, add full restrictions for key usage in `/etc/${mynewuser}_authorized_keys`:
 ```bash
-restrict,from="192.168.178.0/24",command="/bin/false" ssh-ed25519 AAAAC3...
+restrict,from="192.168.178.0/24",command="/bin/false" ssh-KEYTPEXXX AAAAC3...
 ```
 
 In `/etc/ssh/sshd_config`, configure a Match block for the new user that applies all restrictions:
@@ -1263,7 +1264,7 @@ mynewuser=$(LC_ALL=C tr -dc 'a-z' </dev/urandom | head -c 15)
 # local network ("from") and do not allow interactive shell ("command")
 key_prefix='restrict,from="192.168.178.0/24",command="/bin/false"'
 # public key used for authentiation
-public_key='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOQgmtKptb7Ayc6Pm7EvKNJQNt1IX2RFS4OxeUjk3JmP'
+public_key='ssh-KEYTPYEXXX AAAAC3NzaC1lZDI1NTE5AAAAIOQgmtKptb7Ayc6Pm7EvKNJQNt1IX2RFS4OxeUjk3JmP'
 # group name for the new user
 mynewgroup="${mynewuser}_g"
 
@@ -1474,11 +1475,11 @@ Match User $mynewuser Address 1.1.1.1 # <---------- Only allow connections from 
 
 In `authorized_keys`, the most restrictive set of options allowing to serve as proxy jump is
 ```bash
-restrict,from="1.1.1.1",command="/bin/false",port-forwarding,permitopen="10.10.10.10:22 ssh-ed25519 AAAAC3..."
+restrict,from="1.1.1.1",command="/bin/false",port-forwarding,permitopen="10.10.10.10:22 ssh-KEYTPEXXX AAAAC3..."
 ```
 In contrast to setting `AllowTcpForwarding local` in `sshd_config` (and/or `PermitListen none`), `port-forwarding` in `authorized_keys` permits both local and remote tunnels. Setting `AllowTcpForwarding local` in `sshd_config` takes precedence, i.e. even though `port-forwarding` is set in `authorized_keys`, only local forwarding is allowed. Alternatively, remote forwarding could be disabled by adding a bogus IP for `permitlisten`, e.g.
 ```bash
-restrict,from="1.1.1.1",command="/bin/false",port-forwarding,permitopen="10.10.10.10:22,permitlisten="127.0.0.2:1111" ssh-ed25519 AAAAC3..."
+restrict,from="1.1.1.1",command="/bin/false",port-forwarding,permitopen="10.10.10.10:22,permitlisten="127.0.0.2:1111" ssh-KEYTYPEXXX AAAAC3..."
 ```
 In this way, connections to `D` from `C` can be established via
 ```bash
@@ -1519,9 +1520,9 @@ The full configuration of `sshd_config` and `authorized_keys` on the machines ar
  and the user on `D` following [Restricting SFTP](#restricting-sftp), i.e. none of the users involved have an interactive shell:
 ```bash
 authorized_keys:
-P1: restrict,from="192.168.178.26/32",command="/bin/false",port-forwarding,permitopen="192.168.178.46:3002" ssh-ed25519 AAAA
-P2: restrict,from="192.168.178.45/32",command="/bin/false",port-forwarding,permitopen="192.168.178.47:4001" ssh-ed25519 AAAA...
-D:  restrict,from="192.168.178.46/32",command="/bin/false" ssh-ed25519 AAAA...
+P1: restrict,from="192.168.178.26/32",command="/bin/false",port-forwarding,permitopen="192.168.178.46:3002" ssh-KEYTYPEXXX AAAA
+P2: restrict,from="192.168.178.45/32",command="/bin/false",port-forwarding,permitopen="192.168.178.47:4001" ssh-KEYTPYEXXX AAAA...
+D:  restrict,from="192.168.178.46/32",command="/bin/false" ssh-KEYTYPEXXX AAAA...
 ```
 ```bash
 sshd_config of P1:
@@ -1624,7 +1625,7 @@ PermitOpen none
 
 Minimal `authorized_keys` on destination server (if no interactive shell is required, `pty` can be omitted:
 ```bash
-restrict,from="192.168.178.0/24",pty,X11-forwarding ssh-ed25519 AAAAC3...
+restrict,from="192.168.178.0/24",pty,X11-forwarding ssh-KEYTYPEXXX AAAAC3...
 ```
 
 CLI on client `C`: -X or -Y; there is also -x (disable X forwarding, i.e. "ForwardX11 no"). Or in .ssh/config:
