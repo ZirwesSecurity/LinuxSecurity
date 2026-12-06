@@ -582,7 +582,7 @@ tls:
         - SecP256r1MLKEM768
         - CurveP521
         - CurveP384
-        - MLKEM1024
+        #- MLKEM1024
         #- X25519
         #- CurveP256
       #cipherSuites: # this is only relevant for TLS1.2
