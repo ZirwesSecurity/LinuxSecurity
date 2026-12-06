@@ -38,20 +38,12 @@ Function to be put in `.bashrc`, allowing to generate ssh keys by typing `genssh
 ```bash
 gensshkey () {
     if [[ "$#" -eq 1 ]]; then
-        ssh-keygen -a 128 -o -t ed25519 -E sha256 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1
+        ssh-keygen -a 128 -o -t ecdsa -b 521 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1 # or -b 384
+        #ssh-keygen -a 128 -o -t ssh-mldsa44-ed25519 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1
+        #ssh-keygen -a 128 -o -t rsa -b 4096 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1 # or 8192 or 16384
+        #ssh-keygen -a 128 -o -t ed25519 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1
     else
         echo "Error! Usage: gensshkey [keyname]"
-    fi
-    return 0
-}
-```
-Same as above, but for RSA instead of ed25519 keys:
-```bash
-gensshkey_rsa () {
-    if [[ "$#" -eq 1 ]]; then
-        ssh-keygen -a 128 -o -t rsa-sha2-512 -b 4096 -E sha256 -Z chacha20-poly1305@openssh.com -f ~/.ssh/$1 -C $1
-    else
-        echo "Error! Usage: gensshkey_rsa [keyname]"
     fi
     return 0
 }
