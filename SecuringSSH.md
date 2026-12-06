@@ -87,13 +87,15 @@ Re-generate server (host) keys, allowing only strong key types (note that these 
 This should also be performed when setting up a new server to reset the defaults:
 ```bash
 sudo rm -f /etc/ssh/ssh_host_*
-sudo ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N "" -C "ed25519 host key"
-sudo ssh-keygen -t rsa-sha2-512 -b 4096 -f /etc/ssh/ssh_host_rsa_key -N "" -C "rsa host key"
+sudo ssh-keygen -t ecdsa -b 521 -f /etc/ssh/ssh_host_ecdsa_key -N "" -C "ecdsa host key" # or -b 384
+sudo ssh-keygen -t rsa-sha2-512 -b 4096 -f /etc/ssh/ssh_host_rsa_key -N "" -C "rsa host key" # or -b 8192 or 16384
+#The following is available only in the latest versions:
+#sudo ssh-keygen -t ssh-mldsa44-ed25519 -f /etc/ssh/ssh_host_ssh-mldsa44-ed25519_key -N "" -C "ssh-mldsa44-ed25519 host key"
+#phasing out 256 curves...
+#sudo ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N "" -C "ed25519 host key"
 ```
 Note that `-t rsa-sha2-512` in this context is equivalent to `-t rsa`. However, when signing keys, `rsa-sha2-512` must be used.
-Therefore, if in doubt, always use `rsa-sha2-512` or only use `ed25519` keys. Newer versions of OpenSSH will use `ed25519` by default.
-While 4096 bit RSA keys have a nominally larger security margin than `ed25519` keys, they are quite large and slowly becoming outdated and may be the first to be broken by quantum computers.
-Always avoid `ecdsa` (questionable history and additional problems when used for signatures).
+Therefore, if in doubt, always use `rsa-sha2-512`. Newer versions of OpenSSH will use `ecdsa -b 384` by default.
 While using default values on newer OpenSSH versions is perfectly fine, in this guide, all options are specified explicitly for learning purposes.
 ```bash
 chmod 700 ~/.ssh
@@ -105,7 +107,7 @@ reboot
 ```
 In [Harden the server configuration](#harden-the-server-configuration), password-based authentication will be switched to public key authentication. This has several advantages:
 - Connection attempts without an authorized public key are immediately rejected, so bruteforce protection becomes less necessary
-- Passwords can be weak, private/public keys, at least ed25519 and rsa4096, are always strong
+- Passwords can be weak, private/public keys (at least `ecdsa -b 384`,  `rsa -b 4096`, `ssh-mldsa44-ed25519`) are always strong
 - Passwords are sent to the server in plain text. This is only a problem if the server is compromised or a man-in-the-middle attack is performed successfully. Private keys are never sent to the server
 - Private key files can be additionally protected with a password (which is a form of 2FA)
 - However, registering the same public key on many different servers and public services (like github) can lead to identity leaks, so use a different private/public key pair for each server/service.
@@ -115,14 +117,20 @@ In [Harden the server configuration](#harden-the-server-configuration), password
 On the **client**, generate a key pair. First use the `genpw` command to generate a new password to protect the private key (See [Appendix: Generating Passwords](Appendix.md#generating-passwords)).
 ```bash
 mykeyname="myClientSSHKey"
-ssh-keygen -a 128 -o -t ed25519 -E sha256 -Z chacha20-poly1305@openssh.com -f ~/.ssh/${mykeyname} -C "$mykeyname"
+ssh-keygen -a 128 -o -t ecdsa -b 521 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/${mykeyname} -C "$mykeyname" # or -b 384
+#in never versions, the following post-quantum key can be used:
+ssh-keygen -a 128 -o -t ssh-mldsa44-ed25519 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/${mykeyname} -C "$mykeyname"
+#alternatively, a very big rsa key could be used
+#ssh-keygen -a 128 -o -t rsa-sha2-512 -b 4096 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/${mykeyname} -C "$mykeyname" # -b 8192 or 16384
+#phasing out 256 bit curves...
+#ssh-keygen -a 128 -o -t ed25519 -E sha512 -Z chacha20-poly1305@openssh.com -f ~/.ssh/${mykeyname} -C "$mykeyname"
 chmod 600 ~/.ssh/${mykeyname}.pub
 ```
 - `-a`: cost factor (for bcrypt), default is 16.
 - `-o`: use new openssh format with better encryption/key derivation (in newer versions of OpenSSH, this option is silently ignored).
-- `-t`: key type (default in newer versions is `ed25519`). Other key types, like `rsa`, allow to specify the length of the key with `-b`. Instead of `-t ed25519` may also use `-t rsa-sha2-512 -b 4096`. Avoid other options.
-- `-E`: specifies the fingerprint hash (default is sha256)
-- `-Z`: encryption cipher. Instead of `-Z chacha20-poly1305@openssh.com` may also use `-Z aes256-gcm@openssh.com` or `aes256-ctr` (default: `aes256-ctr`)
+- `-t`: key type (default in newer versions is `ecdsa -b 384`).
+- `-E`: specifies the fingerprint hash (default is sha256).
+- `-Z`: encryption cipher. Instead of `-Z chacha20-poly1305@openssh.com` may also use `-Z aes256-gcm@openssh.com`. For compatibility, could also use `aes256-ctr` (default: `aes256-ctr`)
 - `-f`: Path to and name of the private key file. The public key has the same name with a `.pub` extension.
 - `-C`: add an arbitrary comment. Note that this comment might be visible on the server when copying the public key.
 On newer OpenSSH versions, the defaults are OK, so that a key could be generated simply with `ssh-keygen-f ~/.ssh/${mykeyname} -C "$mykeyname"`.
@@ -130,7 +138,7 @@ If in doubt, use the verbose syntax above.
 Note that omitting `-C` includes the user name and hostname of the client in the public key by default, which will be sent to the server.
 See also [Appendix: Generating keys](Appendix.md#generating-keys) for convience functions set in `.bashrc`.
 
-Copy the public key to the server (if you want, you can first add the server's public key from `/etc/ssh/ssh_host_ed25519_key.pub` to the client's `~/.ssh/known_hosts`
+Copy the public key to the server (if you want, you can first add the server's public key from `/etc/ssh/ssh_host_XXXX_key.pub` to the client's `~/.ssh/known_hosts`
 or do this implicitly by accepting the fingerprint on the first connection if you trust your setup):
 ```bash
  # if the port was changed (see the next section),
@@ -162,8 +170,13 @@ Otherwise, you might lock yourself out of the server. Also, the following will r
 Add the following **to the beginning** of `/etc/ssh/sshd_config`:
 ```bash
 # ============= Hardened settings ===============
-HostKey /etc/ssh/ssh_host_ed25519_key # only allow ed25519 and rsa host keys
+# only allow secure host keys
 HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+# only available in never versions:
+HostKey /etc/ssh/ssh_host_ssh-mldsa44-ed25519_key
+#phasing out 256bit curves...
+#HostKey /etc/ssh/ssh_host_ed25519_key
 
 RequiredRSASize 4096 # will reject public key authentication with RSA keys < 4096 bits
 
@@ -224,12 +237,33 @@ Port 573 # If in doubt, don't set this
 # add algorithms to the default list. Commented out algorihtms below are not available in OpenSSH 9.2 but in later versions
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
 MACs hmac-sha2-512-etm@openssh.com
-HostKeyAlgorithms ssh-ed25519,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com # not supported (yet) curve25519-frodokem1344-sha512@ssh.com
-HostbasedAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+
+#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert
+#Phase out 256bit curves: webauthn-sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com
+#could also add rsa-sha2-256,rsa-sha2-256-cert-v01@openssh.com
+HostKeyAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+
+#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert
+#phasing out 256 bit curves: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,
+webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+#could also add rsa-sha2-256-cert-v01@openssh.com,rsa-sha2-256
+HostbasedAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+
 FingerprintHash sha256
-CASignatureAlgorithms sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512
-PubkeyAcceptedAlgorithms sk-ssh-ed25519-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512,ssh-ed25519,sk-ssh-ed25519@openssh.com
-KexAlgorithms curve25519-sha256@libssh.org,curve25519-sha256,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,sntrup761x25519-sha512@openssh.com,gss-curve25519-sha256-,gss-group16-sha512- # not supported (yet) sntrup761x25519-sha512,mlkem768x25519-sha256,curve25519-frodokem1344-sha512@ssh.com
+
+#TODO: in newer versions, add ssh-mldsa44-ed25519
+#phasing out 256bit curves: ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,
+#could also add rsa-sha2-256
+CASignatureAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,rsa-sha2-512
+
+#TODO: in newer versions, add ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519
+#phasing out 256bit curves: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
+#could also add: rsa-sha2-256-cert-v01@openssh.com,rsa-sha2-256
+PubkeyAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+
+#TODO: in newer versions, add mlkem768nistp256-sha256,mlkem768x25519-sha256,sntrup761x25519-sha512 (instead of the @openssh.com version?)
+#pasing out 256bit keys: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256
+KexAlgorithms sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp521,ecdh-sha2-nistp384,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256
 
 # The following should always be set
 PermitEmptyPasswords no # default no
@@ -370,7 +404,7 @@ PerSourcePenaltyExemptList 192.168.0.0/16 # specify sources which are exempt fro
 
 When adding a public key to a user's `authorized_keys`, additional restrictions can be added  as a comma-separated list for use with this specific key. For example:
 ```bash
-restrict,port-forwarding,permitopen="192.168.178.46:3002",from="192.168.178.26/32",command="/bin/false" ssh-ed25519 AAAA....
+restrict,port-forwarding,permitopen="192.168.178.46:3002",from="192.168.178.26/32",command="/bin/false" ssh-KEYTPEXXX AAAA....
 ```
 The `restrict` keyword disables many ssh features and is equivalent to specifying the following options
 * `no-agent-forwarding`: do not forward ssh agents
@@ -380,13 +414,13 @@ The `restrict` keyword disables many ssh features and is equivalent to specifyin
 * `no-user-rc`: do not allow loading the user's `.rc` file
 The `restrict` keyword can be used together with manually allowing some features, e.g.
 ```bash
-restrict,port-forwarding,pty ssh-ed25519 AAAA....
+restrict,port-forwarding,pty ssh-KEYTPEXXX AAAA....
 ```
 This disables all features listed above, but allows port forwarding and interactive shells.
 
 The `from` keyword allows use of the public key only from specified hostnames, e.g.
 ```bash
-restrict,from="127.0.0.1,192.168.178.26/24,example.com" ssh-ed25519 AAAA....
+restrict,from="127.0.0.1,192.168.178.26/24,example.com" ssh-KEYTPEXXX AAAA....
 ```
 This allows using the public key from the IP 127.0.0.1. the local subnet 192.168.178.* and the hostname example.com.
 
