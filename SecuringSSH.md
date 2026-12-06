@@ -238,31 +238,31 @@ Port 573 # If in doubt, don't set this
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes256-ctr
 MACs hmac-sha2-512-etm@openssh.com
 
-#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert
+#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert,sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
 #Phase out 256bit curves: webauthn-sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com
 #could also add rsa-sha2-256,rsa-sha2-256-cert-v01@openssh.com
-HostKeyAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+HostKeyAlgorithms ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
 
-#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert
+#TODO: In newer versions, add ssh-mldsa44-ed25519,ssh-mldsa44-ed25519-cert,sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
 #phasing out 256 bit curves: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com
 #could also add rsa-sha2-256-cert-v01@openssh.com,rsa-sha2-256
-HostbasedAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+HostbasedAcceptedAlgorithms ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
 
 FingerprintHash sha256
 
-#TODO: in newer versions, add ssh-mldsa44-ed25519
+#TODO: in newer versions, add ssh-mldsa44-ed25519,sk-ecdsa-sha2-nistp384@openssh.com,
 #phasing out 256bit curves: ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,
 #could also add rsa-sha2-256
-CASignatureAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,rsa-sha2-512
+CASignatureAlgorithms ecdsa-sha2-nistp521,ecdsa-sha2-nistp384,rsa-sha2-512
 
-#TODO: in newer versions, add ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519
+#TODO: in newer versions, add ssh-mldsa44-ed25519-cert,ssh-mldsa44-ed25519,sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,
 #phasing out 256bit curves: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,
 #could also add: rsa-sha2-256-cert-v01@openssh.com,rsa-sha2-256
-PubkeyAcceptedAlgorithms sk-ecdsa-sha2-nistp384@openssh.com,sk-ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
+PubkeyAcceptedAlgorithms ecdsa-sha2-nistp521-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-512
 
-#TODO: in newer versions, add mlkem768nistp256-sha256,mlkem768x25519-sha256,sntrup761x25519-sha512 (instead of the @openssh.com version?)
+#TODO: in newer versions, add mlkem768nistp256-sha256,mlkem768x25519-sha256
 #pasing out 256bit keys: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256
-KexAlgorithms sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp521,ecdh-sha2-nistp384,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256
+KexAlgorithms sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,ecdh-sha2-nistp521,ecdh-sha2-nistp384,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256
 
 # The following should always be set
 PermitEmptyPasswords no # default no
