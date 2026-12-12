@@ -318,4 +318,14 @@ sudo ufw reload
 ```
 TODO: how to do this for ipv6 without causing conflict with other parts of the ipv6 protocol?
 
+## Combining with fail2ban
+
+When using ufw together with fail2ban, make sure the fail2ban rules are applied before ufw. Check with
+```bash
+sudo iptables -S
+```
+that fail2ban chains (f2b-) are written before ufw chains (in the `-A INPUT -j ` section). TODO: is this guaranteed?
+
 TODO: portknocking
+
+
