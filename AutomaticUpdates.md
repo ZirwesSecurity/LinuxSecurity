@@ -30,13 +30,25 @@ To see if activation is configured correctly, check `/etc/apt/apt.conf.d/20auto-
 APT::Periodic::Update-Package-Lists "1"
 APT::Periodic::Unattended-Upgrade "1";
 ```
-The types of updates are specified in `/etc/apt/apt.config.d/50unattended-upgrades`. By default, only stable security updates are enabled. To specify the time when updates are performed, run
+Or, for updates every 7 days, set
+```
+APT::Periodic::Update-Package-Lists "7"
+APT::Periodic::Unattended-Upgrade "7";
+```
+If it is set to 7, updates occur at least after 7 days. If updates are triggered befoire 7 days passed, no updates are performed. Update triggering is set with the following options. If 7 day updates are desired, to avoid race conditions, the periods above can be set to 6 or even 1, with updates actually being triggered every 7 days, as shown below.
+
+The types of updates are specified in `/etc/apt/apt.conf.d/50unattended-upgrades`. By default, only stable security updates are enabled. To specify the time when updates are performed, run
 ```bash
 sudo systemctl edit --full apt-daily.timer
 ```
 and set the following two lines to run at 4am
 ```
 OnCalendar=*-*-* 4:00
+RandomizedDelaySec=5m
+```
+Alternatively, to trigger updates only on Wednesdays, set
+```
+OnCalendar=Wed *-*-* 4:00
 RandomizedDelaySec=5m
 ```
 and then run
@@ -46,6 +58,11 @@ sudo systemctl edit --full apt-daily-upgrade.timer
 and set
 ```
 OnCalendar=*-*-* 4:30
+RandomizedDelaySec=5m
+```
+For upgrades every Wednesday, set
+```
+OnCalendar=Wed *-*-* 4:30
 RandomizedDelaySec=5m
 ```
 To see the next triggered update times and check that the configuration was successful, run
@@ -256,6 +273,18 @@ Description=Update Docker Compose images
 
 [Timer]
 OnCalendar=*-*-* 05:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+Or, to do it every Wednesday:
+```
+[Unit]
+Description=Update Docker Compose images
+
+[Timer]
+OnCalendar=Wed *-*-* 05:30:00
 Persistent=true
 
 [Install]
