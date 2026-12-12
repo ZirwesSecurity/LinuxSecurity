@@ -7,6 +7,7 @@
 - [Examples](#examples)
 - [Routing](#routing)
 - [Ping](#ping)
+- [Combining with fail2ban](#combining-with-fail2ban)
 
 ufw is a simple tool for setting firewall rules using iptables/nftables as backend. The following steps have been tested with Ubuntu 24.04 LTS and Debian 13. Note that ufw only makes sense on simple servers where no other tools modify firewall rules. Particularly, docker bypasses ufw by default. To have docker networks obey ufw rules and prevent accidental exposing of docker services, see [ufw and docker](#ufw-and-docker).
 
